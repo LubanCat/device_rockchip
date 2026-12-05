@@ -70,6 +70,10 @@ do_build_updateimg()
 
 	# Make sure that the loader is ready
 	if [ ! -r "$RK_FIRMWARE_DIR/MiniLoaderAll.bin" ]; then
+		if [ "$RK_LOADER_UEFI" ] && [ "$(uname -m)" != "x86_64" ]; then
+			error "Packing UEFI update.img requires an x86_64 host (boot_merger/afptool/rkImageMaker are x86_64 binaries)."
+			exit 1
+		fi
 		notice "Loader is not ready, building it..."
 		"$RK_SCRIPTS_DIR/mk-loader.sh"
 	fi

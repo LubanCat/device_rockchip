@@ -1,10 +1,27 @@
 #
 
 menuconfig RK_LOADER
-	bool "Loader (U-Boot)"
+	bool "Loader (U-Boot / UEFI)"
 	default y
 
 if RK_LOADER
+
+choice
+	prompt "loader type"
+	default RK_LOADER_UBOOT
+
+config RK_LOADER_UBOOT
+	bool "U-Boot"
+
+config RK_LOADER_UEFI
+	bool "UEFI (EDK2)"
+	depends on RK_CHIP_FAMILY = "rk3588"
+	help
+	  Use EDK2/UEFI firmware instead of vendor U-Boot.
+
+endchoice # loader type
+
+if RK_LOADER_UBOOT
 
 config RK_UBOOT_CFG
 	string "defconfig"
@@ -65,6 +82,52 @@ config RK_UBOOT_ARM32
 	bool "arm"
 
 endchoice # arch
+
+endif # RK_LOADER_UBOOT
+
+if RK_LOADER_UEFI
+
+config RK_UEFI_SRC_DIR
+	string "UEFI (EDK2) source directory"
+	default "uefi"
+	help
+	  Path to the EDK2 repository (relative to SDK root or absolute).
+
+config RK_UEFI_DEVICE
+	string "UEFI board/device config name"
+	default "lbc-4"
+	help
+	  Device identifier passed to EDK2 build.sh (-d), e.g. lbc-4.
+
+config RK_UEFI_RELEASE_TYPE
+	string
+	default "RELEASE" if RK_UEFI_RELEASE
+	default "DEBUG" if RK_UEFI_DEBUG
+
+choice
+	prompt "UEFI build target"
+	default RK_UEFI_RELEASE
+
+config RK_UEFI_RELEASE
+	bool "RELEASE"
+
+config RK_UEFI_DEBUG
+	bool "DEBUG"
+
+endchoice # UEFI build target
+
+config RK_UEFI_OPEN_TFA
+	bool "use open-source TF-A submodule"
+	default y
+	help
+	  Pass --open-tfa 1 (y) or --open-tfa 0 (n) to EDK2 build.sh.
+
+config RK_UEFI_EXTRA_FLAGS
+	string "extra EDK2 build flags"
+	help
+	  Optional extra flags passed to EDK2 build.sh via --edk2-flags.
+
+endif # RK_LOADER_UEFI
 
 endif # Loader
 endmenuconfig # Loader

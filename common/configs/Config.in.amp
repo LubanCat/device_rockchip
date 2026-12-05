@@ -1,11 +1,11 @@
 #
 
-comment "AMP depends on loader"
-	depends on !RK_LOADER
+comment "AMP depends on U-Boot loader"
+	depends on !RK_LOADER_UBOOT
 
 menuconfig RK_AMP
 	bool "AMP (Asymmetric Multi-Processing System)"
-	depends on RK_LOADER
+	depends on RK_LOADER_UBOOT
 	select RK_UBOOT_SPL
 
 if RK_AMP
