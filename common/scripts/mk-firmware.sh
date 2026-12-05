@@ -23,8 +23,12 @@ build_firmware()
 
 	# Make sure that the loader is ready
 	if [ ! -r "$RK_FIRMWARE_DIR/MiniLoaderAll.bin" ]; then
-		notice "Loader is not ready, building it..."
-		"$RK_SCRIPTS_DIR/mk-loader.sh"
+		if [ "$RK_LOADER_UEFI" ] && [ "$(uname -m)" != "x86_64" ]; then
+			warning "Skipping MiniLoaderAll.bin check for UEFI on non-x86_64 host."
+		else
+			notice "Loader is not ready, building it..."
+			"$RK_SCRIPTS_DIR/mk-loader.sh"
+		fi
 	fi
 
 	notice "Packed files:"
@@ -64,7 +68,13 @@ build_firmware()
 		fi
 	done
 
-	[ -z "$RK_UPDATE" ] || "$RK_SCRIPTS_DIR/mk-updateimg.sh"
+	if [ "$RK_UPDATE" ]; then
+		if [ "$RK_LOADER_UEFI" ] && [ "$(uname -m)" != "x86_64" ]; then
+			warning "Skipping update.img packing for UEFI on non-x86_64 host (requires x86_64)."
+		else
+			"$RK_SCRIPTS_DIR/mk-updateimg.sh"
+		fi
+	fi
 
 	message "Images under $RK_FIRMWARE_DIR/ are ready!"
 

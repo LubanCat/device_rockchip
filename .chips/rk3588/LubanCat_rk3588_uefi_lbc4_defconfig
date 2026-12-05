@@ -1,0 +1,3 @@
+RK_LOADER_UEFI=y
+# RK_KERNEL is not set
+RK_UPDATE=y

@@ -1,7 +1,7 @@
 #
 
-comment "Security feature depends on loader"
-	depends on !RK_LOADER
+comment "Security feature depends on U-Boot loader"
+	depends on !RK_LOADER_UBOOT
 
 comment "Security feature depends on linux kernel"
 	depends on !RK_KERNEL
@@ -14,7 +14,7 @@ comment "Security feature would use it's own initrd"
 
 menuconfig RK_SECURITY
 	bool "Security feature (secureboot, encryption, verity, etc.)"
-	depends on RK_LOADER
+	depends on RK_LOADER_UBOOT
 	depends on RK_KERNEL
 	depends on RK_ROOTFS_SYSTEM_BUILDROOT
 	depends on !RK_ROOTFS_INITRD

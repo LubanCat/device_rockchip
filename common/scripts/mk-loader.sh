@@ -75,13 +75,18 @@ build_uboot()
 
 usage_hook()
 {
-	usage_oneline "loader[:dry-run]" "build loader (u-boot)"
+	usage_oneline "loader[:dry-run]" "build loader (u-boot or uefi)"
 	usage_oneline "uboot[:dry-run]" "build u-boot"
 	usage_oneline "u-boot[:dry-run]" "alias of uboot"
 }
 
 clean_hook()
 {
+	if [ "$RK_LOADER_UEFI" ]; then
+		"$RK_SCRIPTS_DIR/mk-uefi.sh" clean
+		return 0
+	fi
+
 	make -C u-boot distclean
 
 	rm -rf "$RK_FIRMWARE_DIR/uboot.img"
@@ -91,6 +96,18 @@ clean_hook()
 BUILD_CMDS="loader uboot u-boot"
 build_hook()
 {
+	if [ "$RK_LOADER_UEFI" ]; then
+		case "$1" in
+			uboot | u-boot)
+				error "RK_LOADER_UEFI is enabled; use './build.sh uefi' or './build.sh loader' (or switch to a U-Boot defconfig)."
+				return 1
+				;;
+		esac
+
+		DRY_RUN= "$RK_SCRIPTS_DIR/mk-uefi.sh" uefi ${DRY_RUN:+dry-run}
+		return 0
+	fi
+
 	if echo $RK_UBOOT_CFG $RK_UBOOT_CFG_FRAGMENTS | grep -q aarch32 && \
 		[ "$RK_UBOOT_ARCH" = arm64 ]; then
 		error "Wrong u-boot arch ($RK_UBOOT_ARCH) for config:" \

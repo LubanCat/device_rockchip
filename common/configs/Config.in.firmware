@@ -5,6 +5,7 @@ menu "Firmware (partition table, misc image, etc.)"
 config RK_PARAMETER
 	string "parameter (Rockchip style partition table file)"
 	default "parameter-ab.txt" if RK_AB_UPDATE
+	default "parameter-uefi.txt" if RK_LOADER_UEFI
 	default "parameter.txt"
 	help
 	  Name of parameter file under <RK_CHIP_DIR>/.
